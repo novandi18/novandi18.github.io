@@ -10,7 +10,7 @@ Status vocabulary: TODO, IN PROGRESS, BLOCKED, UNVERIFIED, REVIEW, DONE. Plans a
 | F02 | DOM shell, nav, tokens, static identity | F01,D02 | UI | keyboard, initial HTML, direct CV/contact | DONE |
 | F03 | Canvas and composer lifecycle | F01 | Render | one render loop, resize/error/context tests | DONE |
 | F04 | Timeline/camera/input/seed API | F02,F03 | Experience | unit tests, native scroll/deep link | DONE |
-| F05 | CI draft and test infrastructure | F01 | QA | nondeploy CI, deterministic visual harness | REVIEW |
+| F05 | CI draft and test infrastructure | F01 | QA | nondeploy CI, deterministic visual harness | DONE |
 | H01 | Planet material and atmosphere lab | F03 | VFX | 1440p studies, shader compile | DONE |
 | H02 | Stars/nebula/debris | H01 | VFX | spatial depth, seeded visuals, trace | DONE |
 | H03 | Seam, arcane pulse, distortion | H01,F04 | VFX | localized distortion, no feedback/strobe | DONE |
@@ -42,7 +42,7 @@ Owner: Claude Code (lead). Branch `redesign/incursion`, base `7b554ab`, committe
 | F02 | All seven chapters prerendered; keyboard, no-JavaScript and forced-colours browser tests. | None. |
 | F03 | One canvas, loop and composer; browser tests for context loss, failure and software rendering. | None. |
 | F04 | Native scroll, deep links and legacy anchors; unit tests on camera, pacing and cuts. | None. |
-| F05 | Unit, browser and deterministic visual tests run locally. | CI workflow has never run on GitHub: needs an approved push. |
+| F05 | Unit, browser and deterministic visual tests run locally. | None: the CI workflow passed on GitHub on 2026-12-27 for commit `388c5d5`. It has no GPU, so the scene itself is only checked locally. |
 | H01 to H04 | Chapter I integrated and running on a real GPU. | Accepted together with H05. |
 | H05 | Stills, clip, six 60-second performance runs and scorecard (8.57, gate 8.5) in the evidence log. Small fixes after the score were tested but not re-scored. | **Approved by the owner on 2026-12-27** (ADR 026). |
 | C01 | The blue world with an engraved dial that turns to the sign of the capability being read, and a great ring that breaks. Evidence in [docs/PROGRESS.md](docs/PROGRESS.md). | Accepted together with C03. |

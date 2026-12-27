@@ -67,6 +67,9 @@ The clip is rendered offline frame by frame: it proves the picture and the motio
 - **The clip showed two copies of a picture.** The page's own fades ran in real time during an offline recording (ADR 052). The live page never did this.
 - **First artwork visible through the doorway cloud** as a hard rectangle, and a red patch of sky cut off at the horizon.
 
+### Incidents
+- **The first push missed the scene of Chapter IV.** The ignore rule `artifacts/`, meant for test evidence, also matched `src/scenes/artifacts/`. The first CI run on GitHub failed at the typecheck and showed it. The rules now apply to the top folder only; a fresh clone then passed install, typecheck, lint, unit tests and build, and gave the same page as the working copy apart from line endings.
+
 ### Open defects
 All minor; none blocks reading or navigation.
 
@@ -78,7 +81,7 @@ All minor; none blocks reading or navigation.
 - **Everything under "Open defects" in the entries below** still holds.
 
 ### Not verified
-- Everything listed under "Not verified" in the entries below still holds: GitHub CI, Firefox, Safari, real touch devices, screen readers, other graphics cards, displays above 60 Hz.
+- Everything listed under "Not verified" in the entries below still holds: Firefox, Safari, real touch devices, screen readers, other graphics cards, displays above 60 Hz. GitHub CI is off this list: it passed for commit `388c5d5`, without the scene, because its machines have no GPU.
 - Chapters VI and VII on phones and tablets were captured, measured for contrast and partly reviewed in emulation, not on devices.
 
 ### Handoff
