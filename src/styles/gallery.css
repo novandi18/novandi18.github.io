@@ -1,0 +1,289 @@
+/* VI. The Genesis: a hung wall, every piece at its own proportions. */
+.wall {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem 1.25rem;
+  align-items: start;
+  margin-top: clamp(3rem, 8vh, 6rem);
+}
+
+.wall__piece a {
+  display: block;
+}
+
+.wall__piece a:focus-visible {
+  outline-offset: 14px;
+}
+
+.wall__piece img {
+  width: 100%;
+  background: var(--abyss);
+  outline: 1px solid var(--hairline-quiet);
+  outline-offset: 8px;
+  transition: outline-color 420ms var(--ease), outline-offset 420ms var(--ease);
+}
+
+.wall__piece a:hover img {
+  outline-color: var(--gold);
+  outline-offset: 12px;
+}
+
+.wall__caption {
+  display: block;
+  margin-top: 1.4rem;
+  font-size: var(--size-label);
+}
+
+.wall__piece--the-coast-of-tears {
+  grid-column: 1 / -1;
+}
+
+.wall__credit {
+  margin-top: clamp(3rem, 8vh, 6rem);
+  color: var(--muted);
+}
+
+.wall__credit p {
+  max-width: 34em;
+}
+
+/* Clear of the line above it, also when it wears a focus outline. */
+.wall__credit .text-link {
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 64rem) {
+  .wall {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--column-gap);
+    row-gap: clamp(5rem, 14vh, 10rem);
+  }
+
+  .wall__caption {
+    margin-top: 1.6rem;
+  }
+
+  .wall__piece--the-coast-of-tears {
+    grid-column: 5 / -1;
+  }
+
+  .wall__piece--the-quiet-girl {
+    grid-column: 1 / 5;
+  }
+
+  .wall__piece--hijab {
+    grid-column: 8 / 12;
+    margin-top: 12rem;
+  }
+
+  .wall__credit {
+    grid-column: 6 / -1;
+  }
+}
+
+/* Room for the title to stand beside the first piece instead of above it. */
+@media (min-width: 80rem) {
+  .chapter--genesis .chapter__head {
+    grid-area: 1 / 1 / auto / 6;
+    align-self: start;
+  }
+
+  .chapter--genesis .wall {
+    grid-row: 1;
+    margin-top: 0;
+  }
+
+  .wall__piece--the-coast-of-tears {
+    grid-column: 6 / -1;
+  }
+}
+
+/*
+ * Over the live scene the wall becomes a stage: pinned to the screen for as long as there are
+ * pictures, one at a time. The scene hangs a frame around each and carries it in; the picture itself
+ * is this page's own image, so its colours are the artist's. Without the scene, or with reduced
+ * motion, the pieces simply follow one another as above.
+ */
+.wall__mark,
+.wall__count {
+  display: none;
+}
+
+/* Width over height of each file. */
+.wall__piece--the-coast-of-tears {
+  --ratio: 1.393;
+}
+
+.wall__piece--the-quiet-girl {
+  --ratio: 0.668;
+}
+
+.wall__piece--hijab {
+  --ratio: 0.799;
+}
+
+@media not print {
+  html[data-motion='full']:not([data-stage='failed']) {
+    .wall {
+      --step: 85vh;
+      --tall: 50vh;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      align-items: stretch;
+      grid-column: 1 / -1;
+      height: calc(100vh + 3 * var(--step));
+      margin: 0;
+      /* The scene behind stays free of the invisible part of the stage. */
+      pointer-events: none;
+    }
+
+    .wall__piece {
+      position: relative;
+      grid-area: 1 / 1;
+      margin: 0;
+    }
+
+    /* Where in the document each picture is the one being looked at. */
+    .wall__mark {
+      display: block;
+      position: absolute;
+      top: calc(50vh + 0.5 * var(--step));
+      width: 1px;
+      height: 1px;
+    }
+
+    .wall__piece:nth-child(2) .wall__mark {
+      top: calc(50vh + 1.5 * var(--step));
+    }
+
+    .wall__piece:nth-child(3) .wall__mark {
+      top: calc(50vh + 2.5 * var(--step));
+    }
+
+    .wall__piece a {
+      position: sticky;
+      top: 0;
+      display: grid;
+      align-content: end;
+      justify-items: center;
+      height: 100vh;
+      height: 100svh;
+      padding-bottom: 27vh;
+      /* Never fully clear: Chrome drops the layer of a picture at 0 and pays for it on return. */
+      opacity: 0.004;
+      transition: opacity 160ms linear;
+      will-change: opacity;
+    }
+
+    .wall__piece a:focus-visible {
+      outline: none;
+    }
+
+    .wall__piece img {
+      /* A size of its own before the file has arrived: the frame is hung by it. */
+      width: min(100%, var(--tall) * var(--ratio));
+      height: auto;
+      outline: none;
+      pointer-events: auto;
+    }
+
+    /* Over the frame, against the sky: the water below it carries the reflection. */
+    .wall__caption {
+      display: flex;
+      order: -1;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1.5rem;
+      width: 100%;
+      margin: 0 0 2.75rem;
+      pointer-events: auto;
+    }
+
+    .wall__title {
+      font-family: var(--display);
+      font-size: 1.25rem;
+      letter-spacing: 0.02em;
+    }
+
+    .wall__count {
+      display: inline;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    /* The frame arrives first. */
+    .wall[data-hung] .wall__piece[data-current] a {
+      z-index: 1;
+      opacity: 1;
+      transition: opacity 420ms 640ms var(--ease);
+    }
+
+    .wall__piece:not([data-current]) :is(img, .wall__caption),
+    .wall:not([data-hung]) :is(img, .wall__caption) {
+      pointer-events: none;
+    }
+
+    .wall__piece a:focus-visible img,
+    &:not([data-stage='ready']) .wall__piece img {
+      outline: 1px solid var(--hairline-quiet);
+      outline-offset: 8px;
+    }
+
+    /* Pale, and outside the gilded frame, whose width the scene sets (dock.ts: 0.036 x 1.55). */
+    .wall__piece a:focus-visible img {
+      outline: 3px solid var(--astral);
+      outline-offset: calc(var(--tall) * 0.5 * min(1, var(--ratio)) * 0.0558 + 6px);
+    }
+
+    @media (min-width: 64rem) {
+      .chapter--genesis .chapter__head {
+        grid-area: 1 / 1 / auto / 6;
+        align-self: start;
+      }
+
+      /* A link into the chapter arrives where the cloud of the doorway parts, not in the middle of it. */
+      #genesis {
+        scroll-margin-top: calc(-1 * var(--scroll-pad) - 14vh);
+      }
+
+      /* Starts at the chapter's own edge, so the first picture hangs beside the title. */
+      .wall {
+        --tall: 58vh;
+        grid-row: 1;
+        margin-top: calc(-1 * clamp(7rem, 24vh, 20rem));
+      }
+
+      .wall__piece a {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--column-gap);
+        padding-bottom: 25vh;
+      }
+
+      .wall__piece img {
+        grid-column: 6 / 13;
+      }
+
+      /* A label on the wall beside it, level with the lower edge of the frame. */
+      .wall__caption {
+        display: grid;
+        gap: 0.35rem;
+        order: 0;
+        grid-column: 1 / 6;
+        grid-row: 1;
+        align-self: end;
+        justify-self: start;
+        width: auto;
+        margin: 0;
+      }
+
+      .wall__title {
+        font-size: clamp(1.25rem, 1.5vw, 1.75rem);
+      }
+
+      .wall__credit {
+        grid-column: 1 / 7;
+      }
+    }
+  }
+}

@@ -1,0 +1,89 @@
+/* Copy reveals live in ui/useReveal.ts. Focus always wins over one that is still playing. */
+.rise:focus-within {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+dialog[open],
+.index:popover-open {
+  animation: appear 280ms var(--ease);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion='full']) *,
+  html:not([data-motion='full']) *::before,
+  html:not([data-motion='full']) *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+html[data-motion='reduced'] *,
+html[data-motion='reduced'] *::before,
+html[data-motion='reduced'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* On paper: the words, dark on white, nothing fixed and nothing faded. */
+@media print {
+  :root {
+    --astral: #14141c;
+    --soft: #2b2a36;
+    --muted: #4a4858;
+    --gold: #7a5516;
+    color-scheme: light;
+  }
+
+  html {
+    background: none;
+  }
+
+  .stage,
+  .masthead,
+  .rail,
+  .hero__foot,
+  .switch,
+  .chapter::after,
+  .hero__copy::before,
+  .chapter__grid > *::before {
+    display: none !important;
+  }
+
+  .hero,
+  .chapter,
+  .hero__stage,
+  .chapter .chapter__grid {
+    position: static;
+    min-height: 0;
+    padding-block: 1.5rem;
+  }
+
+  .hero__copy {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+  }
+
+  .chapter p,
+  .chapter dd,
+  .chapter li {
+    text-shadow: none;
+  }
+
+  .action,
+  .wall__piece img {
+    background: none;
+  }
+
+  li,
+  article {
+    break-inside: avoid;
+  }
+}

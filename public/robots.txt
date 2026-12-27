@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://novandi18.github.io/sitemap.xml

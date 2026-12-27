@@ -1,0 +1,89 @@
+/*
+ * The reader's own palette, light or dark. The browser recolours text, borders and focus rings for
+ * a plain page, so the scene and every shade made for it step aside, and marks drawn with a
+ * background get a system colour of their own (any other one is flattened into the page).
+ */
+@media (forced-colors: active) {
+  /* Hidden, not removed: the canvas keeps its size, so the renderer never sees a resize. */
+  .stage {
+    visibility: hidden;
+  }
+
+  .masthead__brand::before,
+  .masthead__actions::before,
+  .rail::before,
+  .hero__copy::before,
+  .hero__motion::before,
+  .chapter::after,
+  .chapter__grid > *::before,
+  .wall__credit::before,
+  .hero__status p:not(:empty) {
+    background: none;
+  }
+
+  .masthead::before {
+    background: Canvas;
+    backdrop-filter: none;
+  }
+
+  .file__bar,
+  .rail a .rail__label {
+    background: Canvas;
+  }
+
+  .mark {
+    filter: none;
+  }
+
+  .mark__left,
+  .mark__right {
+    stroke: LinkText;
+  }
+
+  .mark__seam {
+    fill: LinkText;
+  }
+
+  /* These underlines are drawn as backgrounds too. */
+  .text-link,
+  .threshold__email {
+    text-decoration: underline 1px;
+    text-underline-offset: 0.3em;
+  }
+
+  .index a[aria-current] .index__title {
+    text-decoration: underline 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .rail__tick {
+    background: LinkText;
+  }
+
+  .hero__cue::before,
+  .timeline__entry::before {
+    background: CanvasText;
+  }
+
+  .hero__status progress::-webkit-progress-bar {
+    background: GrayText;
+  }
+
+  .hero__status progress::-webkit-progress-value {
+    background: Highlight;
+  }
+
+  .hero__status progress::-moz-progress-bar {
+    background: Highlight;
+  }
+
+  .switch__thumb,
+  .hero__motion .switch__track,
+  .hero__motion[aria-checked='true'] .switch__thumb {
+    background: ButtonText;
+  }
+
+  .hero__motion .switch__thumb {
+    background: ButtonFace;
+  }
+}
