@@ -1,0 +1,870 @@
+.chapter {
+  position: relative;
+  isolation: isolate;
+  /* `clip`, not `hidden`: contains the shade without creating a scroll container. */
+  overflow-x: clip;
+  min-height: 150vh;
+  padding: clamp(7rem, 24vh, 20rem) var(--gutter-end) clamp(6rem, 22vh, 18rem) var(--gutter-start);
+}
+
+.chapter__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--column-gap);
+  align-content: start;
+}
+
+.chapter__grid > * {
+  grid-column: 1 / -1;
+}
+
+.legacy-anchor {
+  position: absolute;
+  top: 0;
+}
+
+/* Chapters bring their own opening space, so a jump lands on their very edge. */
+.hero,
+.chapter,
+.legacy-anchor {
+  scroll-margin-top: calc(-1 * var(--scroll-pad));
+}
+
+/*
+ * Local shade: each block of copy rests on a soft-edged patch of night, as wide as the copy
+ * itself. The rest of the frame keeps its full light.
+ */
+.chapter__head,
+.ledger,
+.descent,
+.arsenal,
+.discretion,
+.works,
+.works__exit,
+.timeline,
+.archive,
+.wall__credit,
+.threshold {
+  --feather: clamp(2rem, 7vw, 11rem);
+  /* Taller than half the usual gap, so neighbouring patches melt into one. */
+  --lift: clamp(5rem, 14vh, 12rem);
+  position: relative;
+}
+
+.hero::after,
+.chapter__head::before,
+.ledger::before,
+.descent::before,
+.arsenal::before,
+.discretion::before,
+.works::before,
+.timeline::before,
+.archive::before,
+.wall__credit::before,
+.threshold::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--lift)) calc(-1 * var(--feather));
+  background: rgb(var(--shade-rgb) / 0.52);
+  mask:
+    linear-gradient(
+      to right,
+      transparent,
+      rgb(0 0 0 / 0.2) calc(var(--feather) * 0.3),
+      rgb(0 0 0 / 0.8) calc(var(--feather) * 0.7),
+      #000 var(--feather) calc(100% - var(--feather)),
+      rgb(0 0 0 / 0.8) calc(100% - var(--feather) * 0.7),
+      rgb(0 0 0 / 0.2) calc(100% - var(--feather) * 0.3),
+      transparent
+    ),
+    linear-gradient(
+      transparent,
+      rgb(0 0 0 / 0.2) calc(var(--lift) * 0.3),
+      rgb(0 0 0 / 0.8) calc(var(--lift) * 0.7),
+      #000 var(--lift) calc(100% - var(--lift)),
+      rgb(0 0 0 / 0.8) calc(100% - var(--lift) * 0.7),
+      rgb(0 0 0 / 0.2) calc(100% - var(--lift) * 0.3),
+      transparent
+    );
+  mask-composite: intersect;
+  pointer-events: none;
+}
+
+/* Three narrow lists across the whole frame: a full patch here would put out the core behind them. */
+.arsenal::before {
+  background: rgb(var(--shade-rgb) / 0.42);
+}
+
+/* The same masked shade, two invisible pixels of it: its first use costs frames, so it happens here. */
+.hero::after {
+  --feather: 1px;
+  --lift: 1px;
+  inset: 0 auto auto 0;
+  width: 2px;
+  height: 2px;
+  opacity: 0.004;
+}
+
+/*
+ * With no live scene the hero still stays fixed behind the whole page; past the hero it steps
+ * back into the dark. This lifts as soon as the scene takes over.
+ */
+.chapter::after {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background: rgb(var(--void-rgb) / 0.86);
+  pointer-events: none;
+  transition: opacity 900ms ease-out;
+}
+
+.chapter--architect::after {
+  background: linear-gradient(transparent, rgb(var(--void-rgb) / 0.86) 40vh);
+}
+
+html[data-stage='ready'] .chapter::after {
+  opacity: 0;
+}
+
+.chapter p,
+.chapter dd,
+.chapter li {
+  text-shadow: 0 0 1.25rem rgb(var(--void-rgb) / 0.75), 0 0 0.25rem rgb(var(--void-rgb) / 0.5);
+}
+
+/* Shared chapter title block */
+.chapter__numeral {
+  color: var(--gold);
+  font-family: var(--display);
+  font-size: var(--size-title);
+  line-height: 1;
+}
+
+.chapter__title {
+  margin-top: 1.25rem;
+  margin-left: -0.03em;
+  font-size: var(--size-chapter);
+  line-height: 1.02;
+}
+
+.chapter__label {
+  margin-top: 1rem;
+  color: var(--gold);
+  font-size: var(--size-label);
+  letter-spacing: 0.06em;
+}
+
+.chapter__lede {
+  max-width: 32em;
+  margin-top: clamp(1.75rem, 4vh, 3rem);
+  font-size: var(--size-lede);
+  font-weight: 300;
+  line-height: 1.5;
+}
+
+/* II. The Architect: a catalogue ledger held to the right --------------------- */
+.ledger {
+  margin-top: clamp(3.5rem, 11vh, 8rem);
+}
+
+.ledger__entry {
+  padding-block: 1.75rem 3rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.ledger__name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ledger__title {
+  font-size: var(--size-title);
+}
+
+/* The sign engraved on the dial. It warms up while the dial shows it; see timeline/scroll.ts. */
+.ledger__sign {
+  color: var(--gold);
+  opacity: 0.45;
+  transition: opacity 600ms ease;
+}
+
+[data-current] .ledger__sign {
+  opacity: 1;
+}
+
+.ledger__summary {
+  margin-top: 0.75rem;
+}
+
+.ledger__rows {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.ledger__rows > div {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.ledger__rows dt {
+  color: var(--gold);
+  font-size: var(--size-label);
+}
+
+.ledger__rows dd {
+  color: var(--soft);
+}
+
+/* III. The Disruptor: four steps that descend and shift -------------------------- */
+.descent {
+  margin-top: clamp(3.5rem, 12vh, 9rem);
+}
+
+.descent__steps {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.descent__steps li {
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--fracture);
+}
+
+.descent__title {
+  margin-bottom: 0.6rem;
+  font-size: var(--size-title);
+}
+
+.descent__steps p {
+  max-width: 30em;
+  color: var(--soft);
+}
+
+.arsenal {
+  display: grid;
+  gap: 3rem;
+  margin-top: clamp(5rem, 16vh, 12rem);
+}
+
+.arsenal__title {
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid rgb(215 91 102 / 0.45);
+  color: var(--gold);
+  font-family: var(--text);
+  font-size: var(--size-label);
+  letter-spacing: 0.06em;
+  /* The burning limb and the torn ring pass right behind these three. */
+  text-shadow:
+    0 0 1rem rgb(var(--void-rgb) / 0.9),
+    0 0 0.5rem rgb(var(--void-rgb)),
+    0 0 0.3rem rgb(var(--void-rgb)),
+    0 0 0.2rem rgb(var(--void-rgb));
+}
+
+.arsenal ul {
+  margin-top: 1.1rem;
+}
+
+.arsenal__group--tools ul {
+  columns: 2;
+  column-gap: var(--column-gap);
+}
+
+.arsenal li {
+  padding-block: 0.2rem;
+  break-inside: avoid;
+}
+
+.discretion {
+  margin-top: clamp(5rem, 16vh, 12rem);
+}
+
+.discretion__statement {
+  font-family: var(--display);
+  font-size: clamp(1.5rem, 2vw, 2.5rem);
+  line-height: 1.3;
+}
+
+.discretion__detail {
+  margin-top: 1rem;
+  font-size: var(--size-lede);
+  font-weight: 300;
+}
+
+.discretion .link-row {
+  margin-top: 1.5rem;
+}
+
+/* IV. The Artifacts: titles at display size, one file behind each ---------------- */
+.works {
+  margin-top: clamp(3.5rem, 11vh, 8rem);
+}
+
+/* The first titles come up over broken rock, the later ones over open sky. */
+.works::before {
+  background: linear-gradient(rgb(var(--shade-rgb) / 0.74) 38rem, rgb(var(--shade-rgb) / 0.52) 60rem);
+}
+
+.work {
+  position: relative;
+  padding-block: clamp(1.5rem, 3.4vh, 2.5rem) clamp(2.5rem, 6vh, 4.5rem);
+  border-top: 1px solid var(--hairline);
+  scroll-margin-top: calc(var(--masthead-height) + 1.5rem);
+}
+
+.work__kind {
+  color: var(--gold);
+  font-size: var(--size-label);
+  letter-spacing: 0.06em;
+}
+
+.work__title {
+  margin-top: 0.5rem;
+  margin-left: -0.03em;
+  font-size: clamp(2rem, 3.1vw, 3.75rem);
+}
+
+.work__title button {
+  min-height: 2.75rem;
+  background: linear-gradient(var(--gold), var(--gold)) 0 92% / 0 1px no-repeat;
+  transition: color var(--quick) var(--ease), background-size 420ms var(--ease);
+}
+
+/* The one whose relic stands lit in front; see timeline/scroll.ts. */
+.work[data-current] .work__title button {
+  background-size: 2.25rem 1px;
+}
+
+.work__title button:hover,
+.work__title button:focus-visible,
+.work[data-current] .work__title button:is(:hover, :focus-visible) {
+  background-size: 100% 1px;
+}
+
+.work__summary {
+  max-width: 34em;
+  margin-top: 0.75rem;
+  color: var(--soft);
+}
+
+.work__access {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
+  font-size: var(--size-label);
+}
+
+.work__restricted {
+  color: var(--soft);
+}
+
+.works__exit {
+  padding-top: 1rem;
+  border-top: 1px solid var(--hairline);
+}
+
+/* V. The Chronicles: dates outside a single line, text inside it ------------------ */
+.timeline {
+  margin-top: clamp(3.5rem, 11vh, 8rem);
+}
+
+.timeline__entry {
+  position: relative;
+  padding: 0 0 clamp(2.75rem, 7vh, 5rem) 1.75rem;
+  border-left: 1px solid var(--hairline);
+}
+
+.timeline__entry:last-child {
+  padding-bottom: 0;
+}
+
+.timeline__entry::before {
+  content: '';
+  position: absolute;
+  top: 0.55em;
+  left: -4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.timeline__dates {
+  color: var(--gold);
+  font-size: var(--size-label);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline__title {
+  margin-top: 0.4rem;
+  font-size: var(--size-title);
+}
+
+.timeline__org {
+  margin-top: 0.4rem;
+}
+
+.timeline__via {
+  color: var(--soft);
+}
+
+.timeline__body ul {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 36em;
+  margin-top: 0.9rem;
+  color: var(--soft);
+}
+
+.archive {
+  margin-top: clamp(4rem, 13vh, 10rem);
+}
+
+.archive__title {
+  color: var(--gold);
+  font-family: var(--text);
+  font-size: var(--size-label);
+  letter-spacing: 0.06em;
+}
+
+.archive .register + .archive__title {
+  margin-top: 3rem;
+}
+
+.schools {
+  display: grid;
+  gap: 2rem;
+  margin-top: 1.5rem;
+}
+
+.schools__years {
+  color: var(--gold);
+  font-size: var(--size-label);
+}
+
+.schools__title {
+  margin-top: 0.35rem;
+  font-family: var(--display);
+  font-size: var(--size-title);
+  line-height: 1.25;
+}
+
+.schools__org {
+  color: var(--soft);
+}
+
+.register {
+  margin-top: 1rem;
+}
+
+.register li {
+  display: grid;
+  grid-template-columns: 3.75rem minmax(0, 1fr);
+  column-gap: 1rem;
+  padding-block: 0.8rem;
+  border-top: 1px solid var(--hairline-quiet);
+}
+
+.register__year {
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.register__issuer {
+  grid-column: 2;
+  color: var(--soft);
+}
+
+.archive__exit {
+  margin-top: 1.5rem;
+}
+
+/*
+ * VII. The Gateway: the whole screen of copy holds still while the portal opens behind it, so
+ * contact is in view from arrival to the last line of the page.
+ */
+.chapter--gateway {
+  min-height: 150vh;
+  padding-block: 0;
+}
+
+.chapter--gateway .chapter__grid {
+  position: sticky;
+  top: 0;
+  align-content: end;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-block: calc(var(--masthead-height) + 1rem) clamp(1.5rem, 6vh, 4.5rem);
+}
+
+.threshold {
+  margin-top: clamp(2.5rem, 7vh, 5rem);
+}
+
+.threshold__email {
+  display: inline-block;
+  /* Always one line, down to the narrowest phones. */
+  font-size: min(4rem, max(min(5.5vw, 1.375rem), 3.6vw));
+  font-weight: 300;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  background: linear-gradient(var(--gold), var(--gold)) 0 100% / 100% 1px no-repeat;
+  transition: color var(--quick) var(--ease);
+}
+
+.threshold__email:hover {
+  color: var(--gold);
+}
+
+.threshold__profiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem var(--column-gap);
+  margin-block: clamp(2rem, 6vh, 4rem) 1.5rem;
+}
+
+.threshold__profiles a {
+  display: grid;
+  align-content: start;
+  min-height: 3.5rem;
+}
+
+.threshold__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  transition: color var(--quick) var(--ease);
+}
+
+.threshold__profiles a:hover .threshold__name {
+  color: var(--gold);
+}
+
+.threshold__handle {
+  color: var(--soft);
+  font-size: var(--size-label);
+}
+
+.colophon {
+  position: relative;
+  display: grid;
+  gap: 1rem 3rem;
+  padding: 1.5rem var(--gutter-end) 2.5rem var(--gutter-start);
+  color: var(--soft);
+  font-size: var(--size-label);
+}
+
+.colophon__title {
+  color: inherit;
+  font-family: var(--text);
+  font-size: inherit;
+}
+
+.colophon__credits,
+.colophon ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+.colophon li,
+.colophon__title,
+.colophon > p {
+  line-height: 2rem;
+}
+
+@media (pointer: coarse) {
+  .colophon li {
+    line-height: 2.75rem;
+  }
+}
+
+.colophon a {
+  text-decoration: underline;
+  text-decoration-color: var(--hairline);
+  text-underline-offset: 0.3em;
+}
+
+.colophon a:hover {
+  color: var(--astral);
+}
+
+@media (min-width: 40rem) {
+  .threshold__profiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Desktop placement ------------------------------------------------------------- */
+@media (min-width: 64rem) {
+  /* The portal stands on the right, clear of the shade under the copy. */
+  .chapter--gateway .chapter__head,
+  .threshold {
+    grid-column: 1 / 8;
+  }
+
+  .threshold__email {
+    font-size: min(4rem, 2.8vw);
+  }
+
+  /* Names hang in the margin; heading and text share one edge. */
+  .chapter--architect .chapter__head {
+    grid-column: 8 / -1;
+  }
+
+  .ledger {
+    display: grid;
+    grid-column: 6 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  .ledger > * {
+    grid-column: 1 / -1;
+  }
+
+  .ledger__entry {
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+
+  .ledger__name {
+    display: block;
+    grid-column: 1 / 3;
+  }
+
+  .ledger__sign {
+    margin-top: 1.25rem;
+  }
+
+  .ledger__body {
+    grid-column: 3 / -1;
+  }
+
+  .ledger__summary {
+    margin-top: 0.2rem;
+  }
+
+  .ledger__exit {
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .chapter--disruptor .chapter__head {
+    display: grid;
+    grid-column: 1 / 8;
+    grid-template-columns: subgrid;
+  }
+
+  .chapter--disruptor .chapter__head > * {
+    grid-column: 1 / -1;
+  }
+
+  /* The title breaks along the same diagonal the steps descend. */
+  .chapter--disruptor .chapter__title {
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+
+  .chapter--disruptor .chapter__title > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .chapter--disruptor .chapter__title > :last-child {
+    grid-column: 2 / -1;
+  }
+
+  .chapter--disruptor .chapter__head > .chapter__label,
+  .chapter--disruptor .chapter__head > .chapter__lede {
+    grid-column: 2 / -1;
+  }
+
+  .descent__steps {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--column-gap);
+    row-gap: clamp(2rem, 5vh, 3.5rem);
+  }
+
+  .descent__steps li:nth-child(1) {
+    grid-column: 1 / 6;
+  }
+
+  .descent__steps li:nth-child(2) {
+    grid-column: 2 / 7;
+  }
+
+  .descent__steps li:nth-child(3) {
+    grid-column: 3 / 8;
+  }
+
+  .descent__steps li:nth-child(4) {
+    grid-column: 4 / 9;
+  }
+
+  .arsenal {
+    grid-template-columns: 3fr 4fr 4fr;
+    column-gap: calc(var(--column-gap) * 2);
+  }
+
+  .discretion {
+    grid-column: 7 / -1;
+  }
+
+  /* Title in the relic's half, the sentence beside it opens the list. */
+  .chapter--artifacts .chapter__head {
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+
+  .chapter--artifacts .chapter__head > * {
+    grid-column: 1 / 6;
+  }
+
+  .chapter--artifacts .chapter__head > .chapter__lede {
+    grid-area: 2 / 6 / span 2 / -1;
+    margin-top: 1.75rem;
+  }
+
+  .works,
+  .works__exit {
+    grid-column: 6 / -1;
+  }
+
+  .works {
+    margin-top: clamp(3rem, 9vh, 7rem);
+  }
+
+  .work {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 2fr);
+    column-gap: var(--column-gap);
+  }
+
+  .work__kind {
+    grid-area: 1 / 2;
+    align-self: end;
+    padding-bottom: 0.6em;
+    text-align: right;
+  }
+
+  .work__title {
+    grid-area: 1 / 1;
+    margin-top: 0;
+  }
+
+  .work__summary {
+    grid-area: 2 / 1;
+  }
+
+  .work__access {
+    grid-area: 2 / 2;
+    justify-content: flex-end;
+    align-self: start;
+    margin-top: 0.35rem;
+  }
+
+  .chapter--chronicles .chapter__head {
+    grid-column: 1 / 7;
+  }
+
+  .timeline {
+    grid-column: 1 / 9;
+  }
+
+  .timeline__entry {
+    margin-left: 9.5rem;
+    padding-left: 2.5rem;
+  }
+
+  .timeline__dates {
+    position: absolute;
+    top: 0.15rem;
+    right: calc(100% + 1.75rem);
+    display: grid;
+    width: 9rem;
+    text-align: right;
+  }
+
+  .timeline__dates > :last-child {
+    color: var(--soft);
+  }
+
+  /* Stacked dates need no visible preposition; it stays available to assistive technology. */
+  .timeline__to {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .timeline__title {
+    margin-top: 0;
+  }
+
+  /* One column of copy for the whole chapter, on the axis of the timeline: the sky keeps the other side. */
+  .archive {
+    grid-column: 1 / 8;
+    margin-left: 12rem;
+  }
+
+  .schools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--column-gap);
+  }
+
+  .register li {
+    position: relative;
+    grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+    column-gap: 2rem;
+  }
+
+  /* Years stand in the same margin as the dates of the timeline. */
+  .register__year {
+    position: absolute;
+    top: 0.8rem;
+    right: calc(100% + 4.25rem);
+  }
+
+  .register__issuer {
+    grid-column: 2;
+  }
+
+  .colophon {
+    grid-template-columns: auto 1fr;
+  }
+
+  .colophon__credits {
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 63.99rem) {
+  .chapter:not(.chapter--gateway) {
+    min-height: 130vh;
+    padding-block: clamp(6rem, 18vh, 12rem) clamp(5rem, 16vh, 10rem);
+  }
+}
+
+/* Too short to pin a full screen of copy. */
+@media (max-height: 38rem) {
+  .chapter--gateway {
+    min-height: 100vh;
+  }
+
+  .chapter--gateway .chapter__grid {
+    position: relative;
+  }
+}
+
+@media (max-width: 30rem) {
+  .ledger__rows > div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

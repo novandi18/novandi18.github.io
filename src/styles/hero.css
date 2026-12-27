@@ -1,0 +1,440 @@
+/*
+ * A tall runway with a sticky stage. --p (0..1) is written on the section by the timeline;
+ * without it the copy simply stays readable.
+ */
+.hero {
+  --runway: 430vh;
+  --fade-on: 1;
+  position: relative;
+  min-height: var(--runway);
+}
+
+.hero__stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: calc(var(--masthead-height) + 1rem) var(--gutter-end) clamp(1.25rem, 3.5vh, 2.5rem) var(--gutter-start);
+  isolation: isolate;
+  /* `clip` contains the scrim without creating a scroll container, which would break sticky. */
+  overflow-x: clip;
+}
+
+.hero__copy {
+  /* Full strength until the gate is about to form, gone before it does. Ends at COPY_GONE (scroll.ts). */
+  --f: calc(clamp(0, (var(--p) - 0.33) / 0.08, 1) * var(--fade-on));
+  --fade: calc(var(--f) * var(--f) * (3 - 2 * var(--f)));
+  position: relative;
+  align-self: center;
+  width: min(100%, 44rem);
+  margin-top: 7vh;
+  /*
+   * Never quite 0: Chrome throws away the painted copy at 0, and painting it again on the way back
+   * stalled for 180 ms. What is left is below one step of an 8-bit screen.
+   */
+  opacity: max(0.004, calc(1 - var(--fade)));
+  transform: translateY(calc(var(--fade) * -1.5rem));
+  /* Its own layer from the first frame: creating one when the fade begins stalled for 250 ms. */
+  will-change: opacity, transform;
+}
+
+/*
+ * Fully faded copy must not catch clicks. It stays where it is, so scrolling back costs nothing.
+ * The conditions mirror --fade-on below: wherever the copy does not fade, it stays clickable.
+ */
+@media (min-height: 38.01rem) {
+  html[data-motion='full']:not([data-stage='failed']) .hero[data-passed] .hero__copy:not(:has(:focus-visible)) {
+    pointer-events: none;
+  }
+
+  /* Brought back by focus in the middle of the flight, it stands over lit cloud and plasma. */
+  html[data-motion='full']:not([data-stage='failed']) .hero[data-passed] .hero__copy:has(:focus-visible)::before {
+    background: radial-gradient(
+      closest-side,
+      rgb(var(--shade-rgb) / 0.9) 62%,
+      rgb(var(--shade-rgb) / 0.78) 78%,
+      rgb(var(--shade-rgb) / 0.3) 92%,
+      transparent
+    );
+  }
+}
+
+/* Keyboard focus always brings the copy back. */
+.hero__copy:has(:focus-visible) {
+  opacity: 1;
+  transform: none;
+}
+
+/* Dims the text zone only; it leaves with the text. */
+.hero__copy::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -28% -22% -26% -34%;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--shade-rgb) / 0.62),
+    rgb(var(--shade-rgb) / 0.58) 56%,
+    rgb(var(--shade-rgb) / 0.42) 76%,
+    rgb(var(--shade-rgb) / 0.12) 92%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+/* On wide frames the copy sits over the night side, so the planet can keep more of its light. */
+@media (min-width: 100rem) {
+  .hero__copy::before {
+    background: radial-gradient(
+      closest-side,
+      rgb(var(--shade-rgb) / 0.62),
+      rgb(var(--shade-rgb) / 0.5) 50%,
+      rgb(var(--shade-rgb) / 0.24) 76%,
+      rgb(var(--shade-rgb) / 0.08) 90%,
+      transparent
+    );
+  }
+}
+
+.hero__roles {
+  color: var(--gold);
+  font-size: var(--size-label);
+  letter-spacing: 0.06em;
+}
+
+.hero__name {
+  margin-top: clamp(1rem, 2.4vh, 1.75rem);
+  margin-left: -0.04em;
+  font-size: var(--size-hero);
+  line-height: 0.98;
+  letter-spacing: -0.005em;
+}
+
+.hero__name > span {
+  display: block;
+}
+
+.hero__line {
+  margin-top: clamp(1.25rem, 3vh, 2.25rem);
+  font-family: var(--display);
+  font-size: clamp(1.25rem, 0.8vw + 0.95rem, 1.875rem);
+  line-height: 1.3;
+}
+
+.hero__positioning {
+  max-width: 34rem;
+  margin-top: clamp(0.75rem, 1.6vh, 1.25rem);
+  color: var(--soft);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 2rem;
+  margin-top: clamp(1.5rem, 3.6vh, 2.75rem);
+}
+
+.hero__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+}
+
+.hero__foot {
+  /* Above the copy's shade, which reaches past it on small screens. */
+  position: relative;
+  display: grid;
+  grid-template: 'cue status motion' auto / auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 2rem;
+  min-height: 1.75rem;
+  color: var(--soft);
+  font-size: var(--size-label);
+}
+
+.hero__cue {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  opacity: calc(1 - clamp(0, (var(--p) - 0.03) / 0.09, 1));
+}
+
+.hero__cue::before {
+  content: '';
+  width: 3.5rem;
+  height: 1px;
+  background: linear-gradient(to right, var(--gold), transparent);
+}
+
+.hero__status {
+  grid-area: status;
+  justify-self: end;
+}
+
+/*
+ * The scroll cue's counterpart: the same hairline, with a point that crosses it. It hangs under
+ * the rail's numerals, and stays through the whole flight, because that is what it stops.
+ */
+.hero__motion {
+  grid-area: motion;
+  justify-self: end;
+  position: relative;
+  gap: 1rem;
+  /* A full target, in a line that stays as slim as it was. */
+  margin: -0.5rem;
+  padding-inline: 0.5rem;
+  color: inherit;
+  white-space: nowrap;
+  transition: color var(--quick) var(--ease);
+  text-shadow:
+    0 0 1rem rgb(var(--shade-rgb)),
+    0 0 0.6rem rgb(var(--shade-rgb)),
+    0 0 0.4rem rgb(var(--shade-rgb)),
+    0 0 0.25rem rgb(var(--shade-rgb));
+}
+
+/* The masthead's falloff at half its strength. */
+.hero__motion::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -4rem -8rem;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--shade-rgb) / 0.34),
+    rgb(var(--shade-rgb) / 0.3) 20%,
+    rgb(var(--shade-rgb) / 0.21) 40%,
+    rgb(var(--shade-rgb) / 0.1) 62%,
+    rgb(var(--shade-rgb) / 0.03) 82%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+.hero__motion:focus-visible {
+  outline-offset: 2px;
+}
+
+.hero__motion .switch__track {
+  width: 2.25rem;
+  height: 1px;
+  border: 0;
+  background: currentColor;
+  box-shadow: 0 0 0.5rem 1px rgb(var(--shade-rgb) / 0.7);
+}
+
+.hero__motion .switch__thumb {
+  left: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1px solid currentColor;
+  background: var(--void);
+}
+
+.hero__motion[aria-checked='true'] .switch__thumb {
+  background: currentColor;
+  transform: translate(1.75rem, -50%);
+}
+
+.hero__motion .switch__state {
+  min-width: 1.45em;
+  text-align: right;
+}
+
+@media (min-width: 64rem) {
+  .hero__motion {
+    margin-right: calc(clamp(1.5rem, 2.5vw, 3rem) - var(--gutter-end) - 0.5rem);
+    transition:
+      color var(--quick) var(--ease),
+      opacity var(--quick) var(--ease),
+      visibility var(--quick);
+  }
+
+  /*
+   * As the hero scrolls away the switch would slide under the fixed rail and lose its clicks to it.
+   * The same setting is at the foot of the page. One that holds focus is never taken away.
+   */
+  .hero[data-leaving] .hero__motion:not(:focus-visible) {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+/* A phone has no room for all three: what the scene reports takes a line of its own. */
+@media (max-width: 40rem) {
+  .hero__foot {
+    grid-template: 'cue motion' auto 'status status' auto / 1fr auto;
+    column-gap: 1rem;
+  }
+
+  .hero__status {
+    justify-self: start;
+  }
+
+  .hero__status:has(label, p:not(:empty)) {
+    margin-top: 0.5rem;
+  }
+}
+
+@media (max-width: 24rem) {
+  .hero__cue::before {
+    width: 2rem;
+  }
+
+  .hero__motion {
+    gap: 0.75rem;
+  }
+}
+
+/* The point itself still tells on from off. */
+@media (max-width: 22rem) {
+  .hero__motion .switch__state {
+    display: none;
+  }
+}
+
+/* The page scrolls over a still when the scene is missing, so this line carries its own shade. */
+.hero__status p:not(:empty) {
+  margin: -1rem -2.5rem;
+  padding: 1rem 2.5rem;
+  background: radial-gradient(closest-side, rgb(var(--shade-rgb) / 0.78) 62%, transparent);
+}
+
+.hero__status label {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.hero__status progress {
+  width: 7rem;
+  height: 1px;
+  border: 0;
+  appearance: none;
+  background: var(--hairline-quiet);
+  color: var(--gold);
+}
+
+.hero__status progress::-webkit-progress-bar {
+  background: var(--hairline-quiet);
+}
+
+.hero__status progress::-webkit-progress-value {
+  background: var(--gold);
+}
+
+.hero__status progress::-moz-progress-bar {
+  background: var(--gold);
+}
+
+@media (max-width: 30rem) {
+  .hero__roles > [aria-hidden] {
+    display: none;
+  }
+
+  .hero__roles > .nowrap {
+    display: block;
+  }
+}
+
+@media (max-width: 63.99rem) {
+  .hero__stage {
+    padding-inline: var(--gutter-start);
+  }
+
+  .hero__copy {
+    align-self: end;
+    margin-top: 0;
+    margin-bottom: clamp(1rem, 4vh, 3rem);
+  }
+
+  /* Copy and scene are stacked here: the shade rises from the foot and stops just above the copy. */
+  .hero__copy::before {
+    inset: -6rem -100vw -30vh;
+    background: linear-gradient(transparent, rgb(var(--shade-rgb) / 0.4) 3rem, rgb(var(--shade-rgb) / 0.68) 5.75rem);
+  }
+}
+
+/* One ordinary screen: reduced motion, no scene, or no script. */
+html[data-motion='reduced'] .hero,
+html[data-stage='failed'] .hero {
+  --runway: 100svh;
+  --fade-on: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion='full']) .hero {
+    --runway: 100svh;
+    --fade-on: 0;
+  }
+}
+
+@media (scripting: none) {
+  .hero {
+    --runway: 100svh;
+    --fade-on: 0;
+  }
+}
+
+/* Too short to pin a full screen of copy (landscape phones, heavy zoom): let it scroll. */
+@media (max-height: 38rem) {
+  .hero {
+    --fade-on: 0;
+  }
+
+  .hero__stage {
+    position: relative;
+  }
+}
+
+/* Landscape phones: one line for the name, so every action is still on the first screen. */
+@media (max-height: 34rem) and (orientation: landscape) {
+  .hero__stage {
+    padding-top: calc(var(--masthead-height) + 0.75rem);
+    padding-bottom: 0.75rem;
+  }
+
+  .hero__copy {
+    align-self: center;
+    width: 100%;
+    margin-block: 0;
+  }
+
+  /* Full height on the copy's side, clear on the far side. */
+  .hero__copy::before {
+    inset: -30vh 0 -30vh calc(-1 * var(--gutter-start));
+    background: linear-gradient(to right, rgb(var(--shade-rgb) / 0.74) 62%, rgb(var(--shade-rgb) / 0.4) 82%, transparent);
+  }
+
+  .hero__name {
+    margin-top: 0.4rem;
+    font-size: clamp(2rem, min(6.4vw, 13vh), 4rem);
+  }
+
+  .hero__name > span {
+    display: inline;
+  }
+
+  .hero__line {
+    margin-top: 0.6rem;
+    font-size: 1.25rem;
+  }
+
+  .hero__positioning {
+    max-width: 44rem;
+    margin-top: 0.35rem;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .hero__actions {
+    margin-top: 0.75rem;
+  }
+
+  .hero__actions .action {
+    min-height: 2.75rem;
+  }
+}

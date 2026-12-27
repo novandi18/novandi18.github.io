@@ -1,0 +1,528 @@
+/* Masthead ---------------------------------------------------------------- */
+.masthead {
+  position: fixed;
+  z-index: 20;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--masthead-height);
+  padding-inline: var(--gutter-start) clamp(1.5rem, 2.5vw, 3rem);
+  pointer-events: none;
+}
+
+/*
+ * After the hero, copy passes under a slim pane with a definite edge: a line is either above it
+ * or below it, never half erased by a fade. The scene still glows through.
+ */
+.masthead::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-bottom: 1px solid rgb(237 233 246 / 0.09);
+  background: rgb(var(--void-rgb) / 0.95);
+  transition: opacity 500ms var(--ease);
+  will-change: opacity;
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .masthead::before {
+    background: rgb(var(--void-rgb) / 0.8);
+    backdrop-filter: blur(18px);
+  }
+}
+
+/* Over the open hero there is no pane, only a soft shade behind each end of the bar. */
+.masthead[data-hero='true']::before {
+  /* Never quite zero: a blur that first runs when the pane appears drops several frames. */
+  opacity: max(var(--pane, 0), 0.004);
+}
+
+/*
+ * Wide, with no plateau and no edge of its own: anything tighter reads as a dark oval once lit
+ * cloud is behind it. What the letters still need they carry themselves.
+ */
+.masthead__brand::before,
+.masthead__actions::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  --depth: 1;
+  inset: -9rem -18rem;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--shade-rgb) / calc(0.5 * var(--depth))),
+    rgb(var(--shade-rgb) / calc(0.46 * var(--depth))) 20%,
+    rgb(var(--shade-rgb) / calc(0.34 * var(--depth))) 40%,
+    rgb(var(--shade-rgb) / calc(0.17 * var(--depth))) 62%,
+    rgb(var(--shade-rgb) / calc(0.05 * var(--depth))) 82%,
+    transparent
+  );
+  /* It reaches well past the bar, so it leaves as the pane arrives. */
+  opacity: 0.004;
+  transition: opacity 500ms var(--ease);
+  will-change: opacity;
+  pointer-events: none;
+}
+
+.masthead[data-hero='true'] :is(.masthead__brand, .masthead__actions)::before {
+  opacity: max(1 - var(--pane, 0), 0.004);
+}
+
+/* Shorter words over a darker corner, leaning on the frame's edge. */
+.masthead__actions::before {
+  inset: -7rem -13rem -7rem -7rem;
+}
+
+/* A thin gold numeral stands at the far end here, and the rift is right behind it. */
+@media (max-width: 63.99rem) {
+  .masthead__actions::before {
+    --depth: 1.24;
+  }
+}
+
+.masthead__words,
+.masthead__actions {
+  text-shadow:
+    0 0 1rem rgb(var(--shade-rgb)),
+    0 0 0.6rem rgb(var(--shade-rgb)),
+    0 0 0.4rem rgb(var(--shade-rgb)),
+    0 0 0.25rem rgb(var(--shade-rgb));
+}
+
+/* Where the hero scrolls instead of pinning, its copy meets the masthead too. */
+html[data-motion='reduced'] .masthead,
+html[data-stage='failed'] .masthead {
+  --pane: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion='full']) .masthead {
+    --pane: 1;
+  }
+}
+
+@media (scripting: none), (max-height: 38rem) {
+  .masthead {
+    --pane: 1;
+  }
+}
+
+.masthead > * {
+  pointer-events: auto;
+}
+
+.masthead__brand {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 2.75rem;
+}
+
+.mark {
+  width: 1.75rem;
+  height: 1.75rem;
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 0.3rem rgb(var(--shade-rgb)));
+}
+
+.mark__left {
+  stroke: #8fa9ff;
+}
+
+.mark__right {
+  stroke: var(--gold);
+}
+
+.mark__seam {
+  fill: #9a5cff;
+}
+
+.masthead__words {
+  display: grid;
+  align-items: center;
+  font-family: var(--display);
+  font-size: var(--size-mark);
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.masthead__words > * {
+  grid-area: 1 / 1;
+  /* One name leaves before the other arrives; they never overlap. */
+  transition: opacity 260ms var(--ease) 200ms, visibility 0s 200ms;
+  will-change: opacity;
+}
+
+.masthead__title {
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+}
+
+.masthead__subtitle {
+  margin-left: 0.75rem;
+  color: var(--soft);
+}
+
+.masthead[data-hero='true'] .masthead__identity,
+.masthead[data-hero='false'] .masthead__universe {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 180ms var(--ease), visibility 0s 180ms;
+}
+
+.masthead__actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  font-size: var(--size-label);
+  letter-spacing: 0.04em;
+}
+
+.masthead__cv,
+.masthead__index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  transition: color var(--quick) var(--ease);
+}
+
+.masthead__cv:hover,
+.masthead__index:hover {
+  color: var(--gold);
+}
+
+.masthead__numeral {
+  min-width: 1.6em;
+  color: var(--gold);
+  font-family: var(--display);
+}
+
+/* Rail -------------------------------------------------------------------- */
+.rail {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .masthead__index {
+    display: none;
+  }
+
+  /* Optically flush with the numerals below it. */
+  .masthead__cv {
+    justify-content: flex-end;
+  }
+
+  .rail {
+    position: fixed;
+    z-index: 20;
+    top: 50%;
+    right: clamp(1.5rem, 2.5vw, 3rem);
+    display: block;
+    transform: translateY(-50%);
+  }
+
+  /* The numerals run over lit rock, sky and artwork alike, so they carry their own shade. */
+  .rail::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    /* No further than the end of the copy: it lies above the page, so it would dim the words too. */
+    inset: -4rem calc(-1 * clamp(1.5rem, 2.5vw, 3rem)) -4rem -1rem;
+    background: radial-gradient(closest-side, rgb(var(--shade-rgb) / 0.72) 40%, rgb(var(--shade-rgb) / 0.32) 74%, transparent);
+    pointer-events: none;
+  }
+
+  .rail a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    color: var(--soft);
+    transition: color var(--quick) var(--ease);
+  }
+
+  .rail a:focus-visible {
+    outline-offset: 4px;
+  }
+
+  .rail__numeral {
+    min-width: 1.75rem;
+    font-family: var(--display);
+    font-size: var(--size-mark);
+    text-align: right;
+    /* Layered, because the gate's lit gold passes right behind the gold numeral. */
+    text-shadow:
+      0 0 0.75rem var(--void),
+      0 0 0.5rem var(--void),
+      0 0 0.375rem var(--void),
+      0 0 0.25rem var(--void),
+      0 0 0.25rem var(--void);
+  }
+
+  .rail__tick {
+    width: 0;
+    height: 1px;
+    background: currentColor;
+    transition: width var(--quick) var(--ease);
+  }
+
+  .rail__label {
+    position: absolute;
+    top: 50%;
+    right: 100%;
+    display: grid;
+    padding: 0.5rem 1rem 0.5rem 4rem;
+    background: linear-gradient(to left, rgb(var(--shade-rgb) / 0.92) 55%, transparent);
+    font-size: var(--size-label);
+    line-height: 1.35;
+    text-align: right;
+    white-space: nowrap;
+    /* Invisible but already drawn: see ADR 018. */
+    opacity: 0.004;
+    transform: translate(0.5rem, -50%);
+    transition: opacity var(--quick) var(--ease), transform var(--quick) var(--ease);
+    /* Standing layers, for the same reason. */
+    will-change: opacity, transform;
+    pointer-events: none;
+  }
+
+  .rail__title {
+    color: var(--astral);
+  }
+
+  .rail__plain {
+    color: var(--soft);
+  }
+
+  .rail a[aria-current] {
+    color: var(--gold);
+  }
+
+  .rail a[aria-current] .rail__tick,
+  .rail a:hover .rail__tick,
+  .rail a:focus-visible .rail__tick {
+    width: 1rem;
+  }
+
+  .rail a:hover .rail__label,
+  .rail a:focus-visible .rail__label {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+}
+
+/* The wide end gutter is reserved for this, so the active label can stay visible. */
+@media (min-width: 100rem) {
+  .rail::before {
+    inset: -4rem -3rem -4rem -5rem;
+  }
+
+  .rail a[aria-current] .rail__label {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+
+  /* Always on, so the shade is softer than the one that appears on hover. */
+  .rail a[aria-current]:not(:hover, :focus-visible) .rail__label {
+    background: radial-gradient(closest-side, rgb(var(--shade-rgb) / 0.62) 35%, rgb(var(--shade-rgb) / 0.26) 74%, transparent);
+  }
+
+  /* Pictures pass behind this place, and the chapter's own title stands beside the first of them. */
+  html[data-motion='full'][data-stage='ready'] .rail a[href='#genesis'][aria-current]:not(:hover, :focus-visible) .rail__label {
+    opacity: 0.004;
+  }
+
+  /* The sky there is dark enough by itself. */
+  .rail a[href='#gateway'][aria-current]:not(:hover, :focus-visible) .rail__label {
+    background: radial-gradient(closest-side, rgb(var(--shade-rgb) / 0.4), rgb(var(--shade-rgb) / 0.16) 70%, transparent);
+  }
+}
+
+/* Small-screen index ------------------------------------------------------ */
+.index {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0 var(--gutter-end) 2rem var(--gutter-start);
+  border: 0;
+  background: var(--void);
+  color: var(--astral);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: calc(var(--masthead-height) + 0.5rem) 0.5rem;
+}
+
+.index:focus-visible {
+  outline: none;
+}
+
+/* Stays in reach: on a short screen the index opens scrolled to the current chapter. */
+.index__close {
+  --lead: calc((var(--masthead-height) - 2.75rem) / 2);
+  position: sticky;
+  top: var(--lead);
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-block: var(--lead);
+  margin-left: auto;
+  font-size: var(--size-label);
+  letter-spacing: 0.04em;
+}
+
+/* The same definite edge as the masthead, for rows that pass under it. */
+.index__close::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--lead)) calc(-1 * var(--gutter-end)) calc(-1 * var(--lead)) -100vw;
+  border-bottom: 1px solid rgb(237 233 246 / 0.09);
+  background: var(--void);
+}
+
+.index nav {
+  display: flow-root;
+}
+
+.index ol {
+  margin-top: min(6vh, 3rem);
+}
+
+.index li a {
+  display: grid;
+  grid-template-columns: 3.25rem 1fr auto;
+  align-items: baseline;
+  padding-block: 0.9rem;
+  border-top: 1px solid var(--hairline-quiet);
+}
+
+.index__numeral {
+  color: var(--gold);
+  font-family: var(--display);
+  font-size: var(--size-mark);
+}
+
+.index__title {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.index__label {
+  color: var(--soft);
+  font-size: var(--size-label);
+  text-align: right;
+}
+
+.index a[aria-current] .index__title {
+  color: var(--gold);
+}
+
+@media (max-width: 26rem) {
+  .index li a {
+    grid-template-columns: 2.75rem 1fr;
+  }
+
+  .index__label {
+    grid-column: 2;
+    text-align: left;
+  }
+}
+
+@media (max-width: 40rem) {
+  .masthead__words {
+    font-size: 0.875rem;
+  }
+
+  .masthead__title {
+    letter-spacing: 0.16em;
+  }
+
+  .masthead__subtitle {
+    display: none;
+  }
+
+  .masthead__actions {
+    gap: 0.75rem;
+  }
+}
+
+@media (max-width: 24rem) {
+  .masthead__brand {
+    gap: 0.6rem;
+  }
+
+  .masthead__words {
+    letter-spacing: 0.03em;
+  }
+
+  .masthead__actions {
+    gap: 0.25rem;
+  }
+}
+
+@media (max-width: 21rem) {
+  .mark {
+    display: none;
+  }
+}
+
+/*
+ * Without script nothing can follow the reader or close the index after a jump: no chapter is
+ * marked as current, and the index becomes a short panel that leaves the page in view and
+ * closes with a tap beside it.
+ */
+@media (scripting: none) {
+  .rail a[aria-current]:not(:hover, :focus-visible) {
+    color: var(--soft);
+  }
+
+  .rail a[aria-current]:not(:hover, :focus-visible) :is(.rail__label, .rail__tick) {
+    visibility: hidden;
+  }
+
+  .index a[aria-current] .index__title {
+    color: inherit;
+  }
+
+  .masthead__numeral,
+  .index__label {
+    display: none;
+  }
+
+  .index {
+    inset: 0 0 auto;
+    height: auto;
+    max-height: 100%;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .index ol {
+    margin-top: 0;
+  }
+
+  .index li a {
+    padding-block: 0.6rem;
+  }
+
+  .index__title {
+    font-size: 1.125rem;
+  }
+}

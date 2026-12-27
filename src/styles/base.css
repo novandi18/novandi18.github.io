@@ -1,0 +1,243 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--void);
+  scroll-padding-block: var(--scroll-pad) 2rem;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--astral);
+  font-family: var(--text);
+  font-size: var(--size-body);
+  font-weight: 370;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Lock the page behind a modal without changing the viewport width. */
+html:has(dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+p,
+dd,
+li {
+  text-wrap: pretty;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 6px;
+}
+
+main:focus-visible {
+  outline: none;
+}
+
+::selection {
+  background: var(--arcane);
+  color: var(--astral);
+}
+
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.arrow {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  left: var(--gutter-start);
+  padding: 0.75rem 1.25rem;
+  background: var(--gold);
+  color: var(--void);
+  transform: translateY(-110%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* Quiet text link: a hairline that turns gold. */
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 2.75rem;
+  background: linear-gradient(var(--gold), var(--gold)) 0 calc(50% + 0.85em) / 100% 1px no-repeat;
+  transition: color var(--quick) var(--ease), background-size var(--quick) var(--ease);
+}
+
+.text-link:hover {
+  color: var(--gold);
+}
+
+.link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 2rem;
+}
+
+/* The one framed control. */
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9em;
+  min-height: 3.25rem;
+  padding: 0.5rem 1.6rem;
+  border: 1px solid rgb(217 173 99 / 0.7);
+  background: rgb(var(--void-rgb) / 0.35);
+  letter-spacing: 0.02em;
+  transition: background-color var(--quick) var(--ease), color var(--quick) var(--ease);
+}
+
+.action:hover {
+  background: var(--gold);
+  color: var(--void);
+}
+
+.quiet-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  color: var(--muted);
+  font-size: var(--size-label);
+  letter-spacing: 0.04em;
+  transition: color var(--quick) var(--ease);
+}
+
+.quiet-button:hover {
+  color: var(--gold);
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 2.75rem;
+  color: var(--muted);
+  font-size: var(--size-label);
+}
+
+.switch:hover {
+  color: var(--astral);
+}
+
+.switch__track {
+  position: relative;
+  width: 2.75rem;
+  height: 1.375rem;
+  border: 1px solid currentColor;
+  border-radius: 1rem;
+}
+
+.switch__thumb {
+  position: absolute;
+  top: 50%;
+  left: 0.2rem;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: currentColor;
+  transform: translateY(-50%);
+  transition: transform var(--quick) var(--ease);
+}
+
+.switch[aria-checked='true'] .switch__track {
+  color: var(--gold);
+}
+
+.switch[aria-checked='true'] .switch__thumb {
+  transform: translate(1.275rem, -50%);
+}
+
+.switch__state {
+  min-width: 2em;
+}
+
+@media (scripting: none) {
+  .needs-script {
+    display: none !important;
+  }
+}

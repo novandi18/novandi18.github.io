@@ -1,0 +1,38 @@
+/* The canvas layer and its backdrop. Content sits above it and never depends on it. */
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: #050509;
+}
+
+/* Until the first frame is ready, and if WebGL never starts, a still of the real scene holds the frame. */
+.stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #050509 url('/assets/images/hero/incursion-still.webp') center / cover no-repeat;
+}
+
+.stage canvas {
+  position: relative;
+  opacity: 0;
+}
+
+html[data-stage='ready'] .stage canvas {
+  opacity: 1;
+  transition: opacity 900ms ease-out;
+}
+
+html[data-motion='reduced'][data-stage='ready'] .stage canvas {
+  transition: none;
+}
+
+/* Once the scene has faded in, the still leaves: under the canvas it would only cost memory and
+   be decoded again now and then. It returns at once if the scene is ever lost. */
+html[data-stage='ready'] .stage::before {
+  visibility: hidden;
+  transition: visibility 0s 1s;
+}

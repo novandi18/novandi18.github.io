@@ -1,0 +1,3 @@
+# GitHub Copilot — INCURSION
+
+Read `/AGENTS.md` as the canonical repository instructions and the linked specification relevant to the task. The approved direction is a high-end original cinematic 3D portfolio, with one WebGL canvas/render loop, truthful semantic DOM content, static GitHub Pages output and isolated redesign work. Do not invent content, claim unrun tests or push/deploy without permission. Follow TASKS.md; record evidence in docs/PROGRESS.md. Use DESIGN.md and VFX.md for visual work and QUALITY.md for acceptance. If only this file loads automatically, explicitly open AGENTS.md before edits.

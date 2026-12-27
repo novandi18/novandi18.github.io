@@ -1,0 +1,198 @@
+dialog {
+  color: var(--astral);
+}
+
+dialog::backdrop {
+  background: rgb(var(--void-rgb) / 0.72);
+}
+
+/* Project file: an opaque sheet from the right edge. */
+.file {
+  width: min(100%, 54rem);
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--hairline);
+  background: #0a0a13;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.file__sheet {
+  min-height: 100%;
+  padding: 0 clamp(1.5rem, 5vw, 5rem) 4rem;
+}
+
+.file__bar {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding-block: 0.9rem;
+  background: linear-gradient(#0a0a13 75%, transparent);
+}
+
+.file p,
+.file dd,
+.file li {
+  text-shadow: none;
+}
+
+.file__kind {
+  margin-top: clamp(1.5rem, 7vh, 5rem);
+  color: var(--gold);
+  font-size: var(--size-label);
+  letter-spacing: 0.06em;
+}
+
+.file__title {
+  margin-top: 0.75rem;
+  margin-left: -0.03em;
+  font-size: clamp(2.25rem, 4vw, 4rem);
+}
+
+.file__summary {
+  max-width: 28em;
+  margin-top: 1.25rem;
+  font-size: var(--size-lede);
+  font-weight: 300;
+  line-height: 1.5;
+}
+
+.file__facts {
+  margin-top: clamp(2rem, 6vh, 4rem);
+}
+
+.file__facts > div {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 1fr) 4fr;
+  gap: 0.25rem 1.5rem;
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--hairline-quiet);
+}
+
+.file__facts dt {
+  color: var(--gold);
+  font-size: var(--size-label);
+  line-height: 1.85;
+}
+
+.file__facts ul {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.file__link {
+  display: flex;
+  width: fit-content;
+  margin-top: 0.25rem;
+}
+
+/* Artwork viewer: picture first, museum plate beside it. */
+.viewer {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #08080c;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.viewer p {
+  text-shadow: none;
+}
+
+.viewer__layout {
+  display: grid;
+  grid-template: 'controls' auto 'frame' minmax(0, 1fr) 'plate' auto / minmax(0, 1fr);
+  gap: 1rem;
+  height: 100%;
+  min-height: 26rem;
+  padding: 0.5rem 1.5rem 1.5rem;
+}
+
+.viewer__controls {
+  grid-area: controls;
+  display: flex;
+  gap: 1.75rem;
+}
+
+.viewer__close {
+  order: 1;
+  margin-left: auto;
+}
+
+.viewer__frame {
+  position: relative;
+  grid-area: frame;
+  min-height: 0;
+}
+
+.viewer__frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.viewer__plate {
+  grid-area: plate;
+}
+
+.viewer__count {
+  color: var(--gold);
+  font-size: var(--size-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.viewer__title {
+  margin-top: 0.4rem;
+  font-size: clamp(1.375rem, 2vw, 2.25rem);
+}
+
+.viewer__credit {
+  margin-top: 0.5rem;
+}
+
+.viewer__note {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: var(--size-label);
+}
+
+@media (min-width: 64rem), (orientation: landscape) and (min-width: 40rem) {
+  .viewer__layout {
+    grid-template: 'frame controls' auto 'frame plate' minmax(0, 1fr) / minmax(0, 1fr) clamp(14rem, 21vw, 24rem);
+    gap: 1.5rem clamp(1.5rem, 4vw, 5rem);
+    padding: clamp(1rem, 4vh, 3rem) clamp(1.5rem, 3vw, 4rem);
+  }
+
+  .viewer__controls {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1rem;
+  }
+
+  .viewer__plate {
+    align-self: end;
+  }
+}
+
+@media (max-width: 40rem) {
+  .file__facts > div {
+    grid-template-columns: 1fr;
+  }
+
+  .viewer__note {
+    display: none;
+  }
+}
