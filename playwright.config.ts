@@ -14,8 +14,12 @@ export default defineConfig({
   retries: 0,
   fullyParallel: true,
   workers: ci ? 2 : 6,
-  timeout: 60_000,
-  reporter: [['list']],
+  // Without a GPU a single frame of this page can take seconds on a busy machine, and the page marks
+  // the current chapter on the next frame. The checks are the same everywhere; only the patience differs.
+  timeout: ci ? 120_000 : 60_000,
+  expect: { timeout: ci ? 20_000 : 5_000 },
+  // `github` names a failed test on the run's page, where the log itself needs a sign-in.
+  reporter: ci ? [['list'], ['github']] : [['list']],
   use: {
     baseURL: 'http://localhost:4173',
     viewport: { width: 1440, height: 900 },
