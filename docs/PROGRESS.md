@@ -2,6 +2,31 @@
 
 Newest session first. Everything under "Results" was run and observed on the machine named there. Anything not run is listed under "Not verified".
 
+## 2026-12-27 — First release of INCURSION (tasks R01, R02)
+
+- Agent: Claude Code (lead)
+- Live: https://novandi18.github.io/ from `master` at `eed5b9d`. Previous site: `7b554ab`. Owner approval and the way back: ADR 054.
+- Released **before** the final checks Q01 to Q04, because the live page was blank after pull request #2 was merged: Pages served the sources instead of a build.
+
+### Results
+| Check | Result |
+|---|---|
+| Deploy run for `b205dba` | **Failed** at the browser tests; nothing was published. The CI run of the same commit passed them |
+| Deploy run for `eed5b9d` | Build and deploy passed |
+| Live files | Page, CV (identical to the one in the repository), the three artworks at their old addresses, preview image, icon, robots and sitemap: 200. `/src/main.tsx`: 404, so the sources are no longer served |
+| Live page in Chrome on the RTX 5060, 1920x1080 | Scene starts; all seven chapters and the five old links land; no console errors, no failed requests, no requests to other hosts. One warning, `THREE.Clock` deprecated |
+| Live load, first visit, one measurement | Scene ready after 11.5 s, the still picture shown meanwhile |
+
+### The failed run
+The log needs a sign-in, so which test failed is **not known**. Repeating the suite here on four processor threads made the test of address changes fail twice in the same way. Traces showed the page standing in the right chapter each time; only the next frame came seconds late, because without a GPU the page is drawn by the processor. Tests on GitHub now wait up to 20 s instead of 5 s, with the same checks, and failed tests are named on the run's page.
+
+### Open
+- The gold frame of Chapter VI stays empty while its picture downloads, if a visitor jumps there directly (0.1 to 0.6 s measured, longer once). For Q01.
+- Load time on the live site. For Q02.
+
+### Not verified
+Firefox, Safari, real phones, screen readers, other GPUs.
+
 ## 2026-12-27 — Phase 5: Chapters VI and VII, the whole timeline (tasks G01 to G03)
 
 - Agent: Claude Code (lead/integrator; one independent agent reviewed)

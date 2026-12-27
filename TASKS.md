@@ -28,11 +28,11 @@ Status vocabulary: TODO, IN PROGRESS, BLOCKED, UNVERIFIED, REVIEW, DONE. Plans a
 | Q02 | GPU profile/resource audit | G03 | Render/QA | 3 runs each resolution, leak checks | TODO |
 | Q03 | E2E/accessibility/security audit | G03,F05 | QA | check results, privacy/assets review | TODO |
 | Q04 | Fix and revalidate release candidate | Q01,Q02,Q03 | Lead | no blockers; owner review | TODO |
-| R01 | Prepare production build/workflow | Q04 | Release | verified dist, rollback plan, no deploy yet | TODO |
-| R02 | Owner-authorized deployment | R01 | Release | explicit approval, live smoke and commit | TODO |
+| R01 | Prepare production build/workflow | Q04 | Release | verified dist, rollback plan, no deploy yet | DONE, ahead of Q04 (ADR 054) |
+| R02 | Owner-authorized deployment | R01 | Release | explicit approval, live smoke and commit | DONE for `eed5b9d` (ADR 054); fixes from Q01 to Q04 need a new release |
 
 ## Status detail, 2026-12-27
-Owner: Claude Code (lead). Branch `redesign/incursion`, base `7b554ab`, committed and pushed to that branch on 2026-12-27 at the owner's request (ADR 053). `master` and the live site are untouched. Evidence and measurements: [docs/PROGRESS.md](docs/PROGRESS.md).
+Owner: Claude Code (lead). Branch `redesign/incursion`, base `7b554ab`, committed and pushed to that branch on 2026-12-27 at the owner's request (ADR 053). Live at https://novandi18.github.io/ since 2026-12-27 from `master` at `eed5b9d`, with the owner's approval (ADR 054). Q01 to Q04 are still open. Evidence and measurements: [docs/PROGRESS.md](docs/PROGRESS.md).
 
 | ID | State and evidence | Blocker / next action |
 |---|---|---|
